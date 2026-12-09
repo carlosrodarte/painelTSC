@@ -198,11 +198,11 @@ document.getElementById('next').innerHTML=(nC?`<div class="nx"><span>Próximo Co
 
 /* Radar do Fed: probabilidade de movimento de 25 pb */
 const ids=['effr','zq','dday','ndays'];
-function load(){try{const v=JSON.parse(localStorage.getItem('fedcalc')||'{}');ids.forEach(i=>{if(v[i])document.getElementById(i).value=v[i]})}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem('fedcalc2')||'{}');ids.forEach(i=>{if(v[i])document.getElementById(i).value=v[i]})}catch(e){}}
+function save(){try{localStorage.setItem('fedcalc2',JSON.stringify(Object.fromEntries(ids.map(i=>[i,document.getElementById(i).value]))))}catch(x){}}
 function calc(){
   const g=i=>parseFloat(document.getElementById(i).value);
   const e=g('effr'),p=g('zq'),d=g('dday'),n=g('ndays');
-  try{localStorage.setItem('fedcalc',JSON.stringify(Object.fromEntries(ids.map(i=>[i,document.getElementById(i).value]))))}catch(x){}
   const r=document.getElementById('res');
   if([e,p,d,n].some(isNaN)||d>=n){r.textContent='Preencha os quatro campos.';return}
   const avg=100-p, post=(avg*n-e*d)/(n-d), move=e-post, prob=Math.abs(move)/0.25;
@@ -211,7 +211,7 @@ function calc(){
   <b>${pc.toFixed(0)}%</b> de chance de ${dir} de 25 pb${prob>1?` (e ${((prob-1)*100).toFixed(0)}% de um segundo movimento)`:''}
   <div class="bar"><i style="width:${pc}%"></i></div>`;
 }
-load();ids.forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
+load();ids.forEach(i=>document.getElementById(i).addEventListener('input',()=>{save();calc()}));calc();
 }
 </script>
 </body>
