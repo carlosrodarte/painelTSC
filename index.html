@@ -43,12 +43,18 @@ header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-co
 .dot.on{background:var(--up)}
 .next{display:flex;gap:10px;flex-wrap:wrap}
 .nx{border-left:3px solid var(--sky);padding:2px 12px}
+header .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:8px;padding:6px 10px;display:block;line-height:0}
+.logo img{height:64px;width:auto;display:block}
 .nx b{font-size:22px;font-weight:500;white-space:nowrap}.nx span{display:block;font-size:13px;color:var(--mute)}
 </style>
 <header>
-  <div>
-    <h1>Panorama do dia</h1>
-    <p class="note" id="hoje"></p>
+  <div class="brand">
+    <a class="logo" href="https://www.thestrategyclub.com.br" target="_blank" rel="noopener"><img src="logo-tsc.png" alt="The Strategy Club"></a>
+    <div>
+      <h1>Panorama do dia</h1>
+      <p class="note" id="hoje"></p>
+    </div>
   </div>
   <div class="next" id="next"></div>
   <div class="clocks" id="clocks"></div>
