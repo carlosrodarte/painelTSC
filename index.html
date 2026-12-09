@@ -12,15 +12,15 @@
    PICTURE: grade de módulos ao vivo; relógios de pregão no topo; mapa de calor da Nasdaq como peça central
    COLOUR and TYPE: mar profundo #0a2540, céu #8fd3ff, rosa sinal #ff5c8a; Hanken Grotesk
    LAYOUT: faixa de relógios, fita de cotações, depois blocos em grade de 12 colunas */
-:root{--bg:#0a2540;--panel:#0e2d4d;--line:#1c4268;--ink:#eef5fb;--mute:#9db7cf;--sky:#8fd3ff;--pink:#ff5c8a;--up:#3ddc97}
+:root{--bg:#ffffff;--panel:#174a78;--line:#2c6597;--navy:#0a2540;--deep:#0f3a61;--ink:#eef5fb;--mute:#9db7cf;--sky:#8fd3ff;--pink:#ff5c8a;--up:#3ddc97}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--sky)}
-h1{font-weight:300;font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0}
+h1{color:var(--navy);font-weight:300;font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0}
 h2{font-weight:500;font-size:17px;margin:0 0 10px;color:var(--sky)}
 .wrap{max-width:1600px;margin:0 auto;padding:18px max(2vw,12px) 40px}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column}
+.card{color:var(--ink);background:var(--panel);box-shadow:0 2px 10px rgba(10,37,64,.12);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column}
 .tv{flex:1;min-height:var(--h,420px)}
 .tv .tradingview-widget-container{height:100%}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
@@ -36,17 +36,19 @@ h2{font-weight:500;font-size:17px;margin:0 0 10px;color:var(--sky)}
 <style>
 header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
 .clocks{display:flex;flex-wrap:wrap;gap:8px}
-.clk{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:118px}
+.clk{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:118px}
 .clk b{display:block;font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.clk span{font-size:13px;color:var(--mute);white-space:nowrap}
+.clk span{font-size:13px;color:#c3d6e8;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--pink)}
 .dot.on{background:var(--up)}
 .next{display:flex;gap:10px;flex-wrap:wrap}
-.nx{border-left:3px solid var(--sky);padding:2px 12px}
+.nx{border-left:3px solid var(--navy);padding:2px 12px}
 header .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .logo{background:#fff;border-radius:8px;padding:6px 10px;display:block;line-height:0}
 .logo img{height:64px;width:auto;display:block}
-.nx b{font-size:22px;font-weight:500;white-space:nowrap}.nx span{display:block;font-size:13px;color:var(--mute)}
+.nx b{font-size:22px;font-weight:500;white-space:nowrap;color:var(--navy)}.nx span{display:block;font-size:13px;color:#4a6680}
+header .note,.wrap>.note{color:#4a6680}
+.logo{box-shadow:none}
 </style>
 <header>
   <div class="brand">
@@ -79,13 +81,13 @@ header .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .cal{width:100%;border-collapse:collapse;font-size:14px}
 .cal th,.cal td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .cal th{color:var(--mute);font-weight:400}
-.cal tr.past td{color:#5d7d9b}
+.cal tr.past td{color:#8fb0cc}
 .cal tr.nextrow td{color:var(--sky);font-weight:600}
 .calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .calc label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
-.calc input{font:16px "Hanken Grotesk",sans-serif;background:#081d33;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+.calc input{font:16px "Hanken Grotesk",sans-serif;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
 .calc input:focus{outline:2px solid var(--sky)}
-.res{margin-top:14px;padding:12px;border-radius:8px;background:#081d33}
+.res{margin-top:14px;padding:12px;border-radius:8px;background:var(--deep)}
 .res b{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
 .bar{height:10px;border-radius:5px;background:#1c4268;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--sky)}
 </style>
@@ -168,7 +170,7 @@ tv('w-watch','market-quotes',quotes([
  {name:'Tecnologia',symbols:[S('NASDAQ:CRWD','CrowdStrike'),S('NYSE:BE','Bloom Energy'),S('NYSE:IONQ','IonQ'),S('NYSE:CIEN','Ciena'),S('NASDAQ:LITE','Lumentum'),S('NASDAQ:DDOG','Datadog'),S('NASDAQ:MDB','MongoDB'),S('NASDAQ:FFIV','F5'),S('NASDAQ:NKTR','Nektar')]},
  {name:'ETFs',symbols:[S('NASDAQ:QQQ','QQQ'),S('AMEX:IVV','IVV'),S('NASDAQ:SQQQ','SQQQ'),S('NASDAQ:SHV','SHV'),S('AMEX:GLD','GLD'),S('AMEX:USO','USO'),S('BMFBOVESPA:NASD11','NASD11')]}]));
 
-tv('w-qqq','advanced-chart',{theme:'dark',backgroundColor:'#0e2d4d',symbol:'NASDAQ:QQQ',interval:'D',timezone:'America/Sao_Paulo',style:'1',allow_symbol_change:true,hide_side_toolbar:false,
+tv('w-qqq','advanced-chart',{theme:'dark',backgroundColor:'#174a78',symbol:'NASDAQ:QQQ',interval:'D',timezone:'America/Sao_Paulo',style:'1',allow_symbol_change:true,hide_side_toolbar:false,
  studies:[{id:'MASimple@tv-basicstudies',inputs:{length:21}},{id:'MASimple@tv-basicstudies',inputs:{length:200}}]});
 
 /* Relógios e status de pregão */
