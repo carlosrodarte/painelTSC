@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Investidor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de operações, sóbrio, denso, leitura em segundos
+   IDEA: um terminal de cotações de uma página só, organizado pela ordem do dia do investidor
+   PICTURE: grade de módulos ao vivo; relógios de pregão no topo; mapa de calor da Nasdaq como peça central
+   COLOUR and TYPE: mar profundo #0a2540, céu #8fd3ff, rosa sinal #ff5c8a; Hanken Grotesk
+   LAYOUT: faixa de relógios, fita de cotações, depois blocos em grade de 12 colunas */
+:root{--bg:#0a2540;--panel:#0e2d4d;--line:#1c4268;--ink:#eef5fb;--mute:#9db7cf;--sky:#8fd3ff;--pink:#ff5c8a;--up:#3ddc97}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+h1{font-weight:300;font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0}
+h2{font-weight:500;font-size:17px;margin:0 0 10px;color:var(--sky)}
+.wrap{max-width:1600px;margin:0 auto;padding:18px max(2vw,12px) 40px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column}
+.tv{flex:1;min-height:var(--h,420px)}
+.tv .tradingview-widget-container{height:100%}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c7,.c8{grid-column:span 12}}
+@media(max-width:700px){.grid>*{grid-column:span 12!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.clocks{display:flex;flex-wrap:wrap;gap:8px}
+.clk{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:118px}
+.clk b{display:block;font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clk span{font-size:13px;color:var(--mute);white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--pink)}
+.dot.on{background:var(--up)}
+.next{display:flex;gap:10px;flex-wrap:wrap}
+.nx{border-left:3px solid var(--sky);padding:2px 12px}
+.nx b{font-size:22px;font-weight:500;white-space:nowrap}.nx span{display:block;font-size:13px;color:var(--mute)}
+</style>
+<header>
+  <div>
+    <h1>Panorama do dia</h1>
+    <p class="note" id="hoje"></p>
+  </div>
+  <div class="next" id="next"></div>
+  <div class="clocks" id="clocks"></div>
+</header>
+
+<div class="card" style="margin-top:14px;padding:4px 6px"><div class="tv" style="--h:46px" id="w-tape"></div></div>
+
+<div class="grid">
+  <section class="card c4"><h2>Índices mundiais</h2><div class="tv" style="--h:520px" id="w-idx"></div></section>
+  <section class="card c4"><h2>Moedas</h2><div class="tv" style="--h:520px" id="w-fx"></div></section>
+  <section class="card c4"><h2>Commodities e cripto</h2><div class="tv" style="--h:520px" id="w-cmd"></div></section>
+
+  <section class="card c8"><h2>Mercado americano: mapa de calor da Nasdaq 100</h2><div class="tv" style="--h:560px" id="w-heat"></div></section>
+  <section class="card c4"><h2>Maiores altas, quedas e volume nos EUA</h2><div class="tv" style="--h:560px" id="w-hot"></div></section>
+
+  <section class="card c6"><h2>Paridade cruzada de moedas</h2><div class="tv" style="--h:360px" id="w-cross"></div></section>
+  <section class="card c6"><h2>Juros: DI futuro, Treasuries e Fed Funds</h2><div class="tv" style="--h:360px" id="w-rates"></div>
+    <p class="note">DI1: taxa anual implícita por vencimento. Fed Funds futuro (ZQ): taxa implícita = 100 menos o preço.</p></section>
+</div>
+
+<style>
+.cal{width:100%;border-collapse:collapse;font-size:14px}
+.cal th,.cal td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.cal th{color:var(--mute);font-weight:400}
+.cal tr.past td{color:#5d7d9b}
+.cal tr.nextrow td{color:var(--sky);font-weight:600}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.calc input{font:16px "Hanken Grotesk",sans-serif;background:#081d33;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+.calc input:focus{outline:2px solid var(--sky)}
+.res{margin-top:14px;padding:12px;border-radius:8px;background:#081d33}
+.res b{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:#1c4268;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--sky)}
+</style>
+<div class="grid">
+  <section class="card c4"><h2>Agenda de bancos centrais</h2>
+    <table class="cal"><thead><tr><th>Decisão</th><th>Copom</th><th>FOMC</th></tr></thead><tbody id="cal"></tbody></table>
+    <p class="note">Datas oficiais do BCB e do Fed. A reunião do FOMC de 26 e 27/10/2027 será só de estratégia, sem decisão de juros; a última de 2027 foi antecipada para 17/11.</p>
+  </section>
+  <section class="card c4"><h2>Radar do Fed: probabilidade implícita</h2>
+    <div class="calc">
+      <label>Fed Funds efetivo atual (%)<input id="effr" type="number" step="0.01" value="3.63"></label>
+      <label>Preço do ZQ do mês da reunião<input id="zq" type="number" step="0.005" value="96.48"></label>
+      <label>Dia da decisão no mês<input id="dday" type="number" min="1" max="31" value="27"></label>
+      <label>Dias no mês<input id="ndays" type="number" min="28" max="31" value="31"></label>
+    </div>
+    <div class="res" id="res"></div>
+    <p class="note">Valores iniciais são exemplo. Copie o preço do ZQ do quadro de juros ao lado. Método da CME FedWatch simplificado; para a série histórica completa use o <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a>.</p>
+  </section>
+  <section class="card c4"><h2>Curva DI ao longo do tempo</h2><div class="tv" style="--h:420px" id="w-di"></div>
+    <p class="note">Compare o vértice jan/29 com datas anteriores pelo seletor de período. Curva completa: <a href="https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/consultas/mercado-de-derivativos/precos-referenciais/taxas-referenciais-bm-fbovespa/" target="_blank" rel="noopener">taxas referenciais B3</a>.</p></section>
+
+  <section class="card c7"><h2>Calendário econômico</h2><div class="tv" style="--h:560px" id="w-events"></div></section>
+  <section class="card c5"><h2>Notícias</h2><div class="tv" style="--h:560px" id="w-news"></div></section>
+
+  <section class="card c5"><h2>Minha lista de acompanhamento</h2><div class="tv" style="--h:560px" id="w-watch"></div></section>
+  <section class="card c7"><h2>QQQ com médias de 21 e 200 períodos</h2><div class="tv" style="--h:560px" id="w-qqq"></div></section>
+</div>
+
+<p class="note" style="margin-top:20px">Cotações fornecidas por widgets públicos do TradingView, com atraso conforme a bolsa (B3 e alguns índices podem ter 15 minutos ou mais). Status de pregão considera dias úteis e horário regular, sem feriados. Painel para uso pessoal, não constitui recomendação.</p>
+</div>
+
+<script>
+{
+const T='dark',L='br';
+const S=(name,d)=>({name,displayName:d});
+function tv(id,file,cfg){
+  const host=document.getElementById(id);
+  const box=document.createElement('div');box.className='tradingview-widget-container';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='100%';
+  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-'+file+'.js';sc.async=true;
+  sc.text=JSON.stringify(Object.assign({colorTheme:T,locale:L,isTransparent:true,width:'100%',height:'100%'},cfg));
+  box.appendChild(inner);box.appendChild(sc);host.appendChild(box);
+}
+const quotes=(groups)=>({symbolsGroups:groups,showSymbolLogo:true});
+
+tv('w-tape','ticker-tape',{height:46,displayMode:'adaptive',showSymbolLogo:true,symbols:[
+ {proName:'BMFBOVESPA:IBOV',title:'Ibovespa'},{proName:'FX_IDC:USDBRL',title:'Dólar'},{proName:'FOREXCOM:SPXUSD',title:'S&P 500'},
+ {proName:'FOREXCOM:NSXUSD',title:'Nasdaq 100'},{proName:'TVC:DXY',title:'DXY'},{proName:'TVC:US10Y',title:'Treasury 10a'},
+ {proName:'TVC:UKOIL',title:'Brent'},{proName:'TVC:GOLD',title:'Ouro'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'},{proName:'TVC:VIX',title:'VIX'}]});
+
+tv('w-idx','market-quotes',quotes([
+ {name:'Américas',symbols:[S('FOREXCOM:SPXUSD','S&P 500'),S('FOREXCOM:NSXUSD','Nasdaq 100'),S('FOREXCOM:DJI','Dow Jones'),S('TVC:RUT','Russell 2000'),S('TVC:VIX','VIX'),S('BMFBOVESPA:IBOV','Ibovespa'),S('BMFBOVESPA:SMLL','Small Caps B3'),S('TVC:SPTSX','S&P/TSX'),S('BMV:ME','IPC México')]},
+ {name:'Europa',symbols:[S('XETR:DAX','DAX'),S('TVC:UKX','FTSE 100'),S('EURONEXT:PX1','CAC 40'),S('TVC:SX5E','Euro Stoxx 50'),S('INDEX:FTSEMIB','FTSE MIB'),S('BME:IBC','IBEX 35'),S('SIX:SMI','SMI')]},
+ {name:'Ásia',symbols:[S('TVC:NI225','Nikkei 225'),S('TVC:HSI','Hang Seng'),S('SSE:000001','Xangai'),S('TVC:KOSPI','Kospi'),S('ASX:XJO','ASX 200'),S('TWSE:TAIEX','Taiwan'),S('NSE:NIFTY','Nifty 50')]}]));
+
+tv('w-fx','market-quotes',quotes([
+ {name:'Contra o dólar',symbols:[S('FX_IDC:USDBRL','USD/BRL'),S('FX:EURUSD','EUR/USD'),S('FX:USDJPY','USD/JPY'),S('FX:GBPUSD','GBP/USD'),S('FX_IDC:USDCNY','USD/CNY'),S('FX:USDCHF','USD/CHF'),S('FX:AUDUSD','AUD/USD'),S('FX:USDCAD','USD/CAD'),S('FX:USDMXN','USD/MXN'),S('TVC:DXY','Índice DXY')]},
+ {name:'Emergentes',symbols:[S('FX_IDC:USDCLP','USD/CLP'),S('FX_IDC:USDCOP','USD/COP'),S('FX_IDC:USDARS','USD/ARS'),S('FX:USDZAR','USD/ZAR'),S('FX_IDC:USDINR','USD/INR'),S('FX:USDTRY','USD/TRY')]},
+ {name:'Real',symbols:[S('FX_IDC:EURBRL','EUR/BRL'),S('FX_IDC:GBPBRL','GBP/BRL'),S('FX_IDC:CNYBRL','CNY/BRL'),S('FX_IDC:JPYBRL','JPY/BRL')]}]));
+
+tv('w-cmd','market-quotes',quotes([
+ {name:'Energia e metais',symbols:[S('TVC:UKOIL','Brent'),S('TVC:USOIL','WTI'),S('NYMEX:NG1!','Gás natural'),S('TVC:GOLD','Ouro'),S('TVC:SILVER','Prata'),S('COMEX:HG1!','Cobre'),S('SGX:FEF1!','Minério de ferro')]},
+ {name:'Agrícolas',symbols:[S('CBOT:ZS1!','Soja'),S('CBOT:ZC1!','Milho'),S('ICEUS:KC1!','Café'),S('ICEUS:SB1!','Açúcar'),S('CBOT:ZW1!','Trigo')]},
+ {name:'Cripto',symbols:[S('BITSTAMP:BTCUSD','Bitcoin'),S('BITSTAMP:ETHUSD','Ethereum'),S('COINBASE:SOLUSD','Solana')]}]));
+
+tv('w-heat','stock-heatmap',{dataSource:'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',exchanges:[],hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true});
+tv('w-hot','hotlists',{exchange:'US',dateRange:'1D',showChart:true,showSymbolLogo:true,showFloatingTooltip:false});
+tv('w-cross','forex-cross-rates',{currencies:['USD','EUR','BRL','JPY','GBP','CNY','CHF','CAD']});
+
+tv('w-rates','market-quotes',quotes([
+ {name:'DI futuro',symbols:[S('BMFBOVESPA:DI1F2028','DI jan/28'),S('BMFBOVESPA:DI1F2029','DI jan/29'),S('BMFBOVESPA:DI1F2030','DI jan/30'),S('BMFBOVESPA:DI1F2031','DI jan/31'),S('BMFBOVESPA:DI1F2033','DI jan/33'),S('BMFBOVESPA:DI1F2035','DI jan/35')]},
+ {name:'Treasuries',symbols:[S('TVC:US02Y','2 anos'),S('TVC:US05Y','5 anos'),S('TVC:US10Y','10 anos'),S('TVC:US30Y','30 anos'),S('TVC:BR10Y','Brasil 10 anos')]},
+ {name:'Fed Funds futuro',symbols:[S('CBOT:ZQF2027','ZQ jan/27'),S('CBOT:ZQH2027','ZQ mar/27'),S('CBOT:ZQJ2027','ZQ abr/27'),S('CBOT:ZQM2027','ZQ jun/27'),S('CBOT:ZQN2027','ZQ jul/27'),S('CBOT:ZQU2027','ZQ set/27')]}]));
+
+tv('w-di','symbol-overview',{symbols:[['DI jan/29','BMFBOVESPA:DI1F2029|12M'],['DI jan/31','BMFBOVESPA:DI1F2031|12M'],['DI jan/35','BMFBOVESPA:DI1F2035|12M']],chartType:'line',lineWidth:2,showVolume:false,dateRanges:['1m|1D','3m|1D','12m|1W','60m|1W'],scalePosition:'right',scaleMode:'Normal'});
+tv('w-events','events',{importanceFilter:'0,1',countryFilter:'br,us,eu,cn,jp,gb'});
+tv('w-news','timeline',{feedMode:'all_symbols',displayMode:'regular'});
+
+tv('w-watch','market-quotes',quotes([
+ {name:'Tecnologia',symbols:[S('NASDAQ:CRWD','CrowdStrike'),S('NYSE:BE','Bloom Energy'),S('NYSE:IONQ','IonQ'),S('NYSE:CIEN','Ciena'),S('NASDAQ:LITE','Lumentum'),S('NASDAQ:DDOG','Datadog'),S('NASDAQ:MDB','MongoDB'),S('NASDAQ:FFIV','F5'),S('NASDAQ:NKTR','Nektar')]},
+ {name:'ETFs',symbols:[S('NASDAQ:QQQ','QQQ'),S('AMEX:IVV','IVV'),S('NASDAQ:SQQQ','SQQQ'),S('NASDAQ:SHV','SHV'),S('AMEX:GLD','GLD'),S('AMEX:USO','USO'),S('BMFBOVESPA:NASD11','NASD11')]}]));
+
+tv('w-qqq','advanced-chart',{symbol:'NASDAQ:QQQ',interval:'D',timezone:'America/Sao_Paulo',style:'1',allow_symbol_change:true,hide_side_toolbar:false,
+ studies:[{id:'MASimple@tv-basicstudies',inputs:{length:21}},{id:'MASimple@tv-basicstudies',inputs:{length:200}}]});
+
+/* Relógios e status de pregão */
+const mk=[
+ {n:'Curitiba',z:'America/Sao_Paulo',o:[10,0],c:[18,0],ex:'B3'},
+ {n:'Nova York',z:'America/New_York',o:[9,30],c:[16,0],ex:'NYSE'},
+ {n:'Londres',z:'Europe/London',o:[8,0],c:[16,30],ex:'LSE'},
+ {n:'Frankfurt',z:'Europe/Berlin',o:[9,0],c:[17,30],ex:'Xetra'},
+ {n:'Tóquio',z:'Asia/Tokyo',o:[9,0],c:[15,30],ex:'TSE'},
+ {n:'Hong Kong',z:'Asia/Hong_Kong',o:[9,30],c:[16,0],ex:'HKEX'}];
+function parts(z){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p}
+function tick(){
+  document.getElementById('clocks').innerHTML=mk.map(m=>{const p=parts(m.z),h=+p.hour%24,mi=+p.minute,t=h*60+mi;
+    const open=!['Sat','Sun'].includes(p.weekday)&&t>=m.o[0]*60+m.o[1]&&t<m.c[0]*60+m.c[1];
+    return `<div class="clk"><span>${m.n}</span><b>${p.hour}:${p.minute}</b><span><i class="dot ${open?'on':''}"></i>${m.ex} ${open?'aberta':'fechada'}</span></div>`}).join('');
+}
+tick();setInterval(tick,15000);
+document.getElementById('hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+/* Agenda Copom e FOMC: datas de decisão (2º dia) */
+const copom=['2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-16','2027-08-04','2027-09-22','2027-10-27','2027-12-08'];
+const fomc=['2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17'];
+const d0=new Date();const today=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=s=>pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'2-digit'});
+const all=[...new Set([...copom,...fomc])].sort();
+const nC=copom.find(s=>pd(s)>=today),nF=fomc.find(s=>pd(s)>=today);
+document.getElementById('cal').innerHTML=all.map(s=>{const past=pd(s)<today,nx=s===nC||s===nF;
+ return `<tr class="${past?'past':''} ${nx?'nextrow':''}"><td>${fmt(s)}</td><td>${copom.includes(s)?'Decisão':''}</td><td>${fomc.includes(s)?'Decisão':''}</td></tr>`}).join('');
+const days=s=>Math.round((pd(s)-today)/864e5);
+const lbl=n=>n===0?'hoje':n===1?'amanhã':`em ${n} dias`;
+document.getElementById('next').innerHTML=(nC?`<div class="nx"><span>Próximo Copom</span><b>${lbl(days(nC))}</b><span>${fmt(nC)}</span></div>`:'')+(nF?`<div class="nx"><span>Próximo FOMC</span><b>${lbl(days(nF))}</b><span>${fmt(nF)}</span></div>`:'');
+
+/* Radar do Fed: probabilidade de movimento de 25 pb */
+const ids=['effr','zq','dday','ndays'];
+function load(){try{const v=JSON.parse(localStorage.getItem('fedcalc')||'{}');ids.forEach(i=>{if(v[i])document.getElementById(i).value=v[i]})}catch(e){}}
+function calc(){
+  const g=i=>parseFloat(document.getElementById(i).value);
+  const e=g('effr'),p=g('zq'),d=g('dday'),n=g('ndays');
+  try{localStorage.setItem('fedcalc',JSON.stringify(Object.fromEntries(ids.map(i=>[i,document.getElementById(i).value]))))}catch(x){}
+  const r=document.getElementById('res');
+  if([e,p,d,n].some(isNaN)||d>=n){r.textContent='Preencha os quatro campos.';return}
+  const avg=100-p, post=(avg*n-e*d)/(n-d), move=e-post, prob=Math.abs(move)/0.25;
+  const dir=move>0?'corte':'alta', pc=Math.min(prob,1)*100;
+  r.innerHTML=`<span class="note" style="margin:0">Taxa implícita após a reunião: ${post.toFixed(3)}%</span><br>
+  <b>${pc.toFixed(0)}%</b> de chance de ${dir} de 25 pb${prob>1?` (e ${((prob-1)*100).toFixed(0)}% de um segundo movimento)`:''}
+  <div class="bar"><i style="width:${pc}%"></i></div>`;
+}
+load();ids.forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
+}
+</script>
+</body>
+</html>
