@@ -66,7 +66,7 @@ header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-co
 
   <section class="card c6"><h2>Paridade cruzada de moedas</h2><div class="tv" style="--h:360px" id="w-cross"></div></section>
   <section class="card c6"><h2>Juros: DI futuro, Treasuries e Fed Funds</h2><div class="tv" style="--h:360px" id="w-rates"></div>
-    <p class="note">DI1: taxa anual implícita por vencimento. Fed Funds futuro (ZQ): taxa implícita = 100 menos o preço.</p></section>
+    <p class="note">DI1: taxa anual implícita por vencimento. Treasuries e Fed Funds vêm do FRED, com o fechamento do dia útil anterior.</p></section>
 </div>
 
 <style>
@@ -90,13 +90,13 @@ header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-co
   </section>
   <section class="card c4"><h2>Radar do Fed: probabilidade implícita</h2>
     <div class="calc">
-      <label>Fed Funds efetivo atual (%)<input id="effr" type="number" step="0.01" value="3.63"></label>
-      <label>Preço do ZQ do mês da reunião<input id="zq" type="number" step="0.005" value="96.48"></label>
+      <label>Fed Funds efetivo atual (%)<input id="effr" type="number" step="0.01" value="3.89"></label>
+      <label>Preço do ZQ do mês da reunião<input id="zq" type="number" step="0.005" value="96.125"></label>
       <label>Dia da decisão no mês<input id="dday" type="number" min="1" max="31" value="27"></label>
       <label>Dias no mês<input id="ndays" type="number" min="28" max="31" value="31"></label>
     </div>
     <div class="res" id="res"></div>
-    <p class="note">Valores iniciais são exemplo. Copie o preço do ZQ do quadro de juros ao lado. Método da CME FedWatch simplificado; para a série histórica completa use o <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a>.</p>
+    <p class="note">Valores iniciais são exemplo. O Fed Funds efetivo está no quadro de juros; o preço do ZQ do mês da reunião está no CME, que não libera esse contrato para widgets. Método da CME FedWatch simplificado; para a série histórica completa use o <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a>.</p>
   </section>
   <section class="card c4"><h2>Curva DI ao longo do tempo</h2><div class="tv" style="--h:420px" id="w-di"></div>
     <p class="note">Compare o vértice jan/29 com datas anteriores pelo seletor de período. Curva completa: <a href="https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/consultas/mercado-de-derivativos/precos-referenciais/taxas-referenciais-bm-fbovespa/" target="_blank" rel="noopener">taxas referenciais B3</a>.</p></section>
@@ -127,22 +127,22 @@ const quotes=(groups)=>({symbolsGroups:groups,showSymbolLogo:true});
 
 tv('w-tape','ticker-tape',{height:46,displayMode:'adaptive',showSymbolLogo:true,symbols:[
  {proName:'BMFBOVESPA:IBOV',title:'Ibovespa'},{proName:'FX_IDC:USDBRL',title:'Dólar'},{proName:'FOREXCOM:SPXUSD',title:'S&P 500'},
- {proName:'FOREXCOM:NSXUSD',title:'Nasdaq 100'},{proName:'TVC:DXY',title:'DXY'},{proName:'TVC:US10Y',title:'Treasury 10a'},
- {proName:'TVC:UKOIL',title:'Brent'},{proName:'TVC:GOLD',title:'Ouro'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'},{proName:'TVC:VIX',title:'VIX'}]});
+ {proName:'FOREXCOM:NSXUSD',title:'Nasdaq 100'},{proName:'CAPITALCOM:DXY',title:'DXY'},{proName:'FRED:DGS10',title:'Treasury 10a'},
+ {proName:'TVC:UKOIL',title:'Brent'},{proName:'TVC:GOLD',title:'Ouro'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'},{proName:'CAPITALCOM:VIX',title:'VIX'}]});
 
 tv('w-idx','market-quotes',quotes([
- {name:'Américas',symbols:[S('FOREXCOM:SPXUSD','S&P 500'),S('FOREXCOM:NSXUSD','Nasdaq 100'),S('FOREXCOM:DJI','Dow Jones'),S('TVC:RUT','Russell 2000'),S('TVC:VIX','VIX'),S('BMFBOVESPA:IBOV','Ibovespa'),S('BMFBOVESPA:SMLL','Small Caps B3'),S('TVC:SPTSX','S&P/TSX'),S('BMV:ME','IPC México')]},
- {name:'Europa',symbols:[S('XETR:DAX','DAX'),S('TVC:UKX','FTSE 100'),S('EURONEXT:PX1','CAC 40'),S('TVC:SX5E','Euro Stoxx 50'),S('INDEX:FTSEMIB','FTSE MIB'),S('BME:IBC','IBEX 35'),S('SIX:SMI','SMI')]},
- {name:'Ásia',symbols:[S('TVC:NI225','Nikkei 225'),S('TVC:HSI','Hang Seng'),S('SSE:000001','Xangai'),S('TVC:KOSPI','Kospi'),S('ASX:XJO','ASX 200'),S('TWSE:TAIEX','Taiwan'),S('NSE:NIFTY','Nifty 50')]}]));
+ {name:'Américas',symbols:[S('FOREXCOM:SPXUSD','S&P 500'),S('FOREXCOM:NSXUSD','Nasdaq 100'),S('FOREXCOM:DJI','Dow Jones'),S('FOREXCOM:US2000','Russell 2000'),S('CAPITALCOM:VIX','VIX'),S('BMFBOVESPA:IBOV','Ibovespa'),S('BMFBOVESPA:SMLL','Small Caps B3'),S('TSX:TSX','S&P/TSX')]},
+ {name:'Europa',symbols:[S('XETR:DAX','DAX'),S('CAPITALCOM:UK100','FTSE 100'),S('EURONEXT:PX1','CAC 40'),S('CAPITALCOM:EU50','Euro Stoxx 50'),S('INDEX:FTSEMIB','FTSE MIB'),S('BME:IBC','IBEX 35'),S('SIX:SMI','SMI')]},
+ {name:'Ásia',symbols:[S('CAPITALCOM:J225','Nikkei 225'),S('CAPITALCOM:HK50','Hang Seng'),S('SSE:000001','Xangai'),S('CAPITALCOM:CN50','China A50'),S('CAPITALCOM:AU200','ASX 200'),S('BSE:SENSEX','Sensex Índia')]}]));
 
 tv('w-fx','market-quotes',quotes([
- {name:'Contra o dólar',symbols:[S('FX_IDC:USDBRL','USD/BRL'),S('FX:EURUSD','EUR/USD'),S('FX:USDJPY','USD/JPY'),S('FX:GBPUSD','GBP/USD'),S('FX_IDC:USDCNY','USD/CNY'),S('FX:USDCHF','USD/CHF'),S('FX:AUDUSD','AUD/USD'),S('FX:USDCAD','USD/CAD'),S('FX:USDMXN','USD/MXN'),S('TVC:DXY','Índice DXY')]},
+ {name:'Contra o dólar',symbols:[S('FX_IDC:USDBRL','USD/BRL'),S('FX:EURUSD','EUR/USD'),S('FX:USDJPY','USD/JPY'),S('FX:GBPUSD','GBP/USD'),S('FX_IDC:USDCNY','USD/CNY'),S('FX:USDCHF','USD/CHF'),S('FX:AUDUSD','AUD/USD'),S('FX:USDCAD','USD/CAD'),S('FX:USDMXN','USD/MXN'),S('CAPITALCOM:DXY','Índice DXY')]},
  {name:'Emergentes',symbols:[S('FX_IDC:USDCLP','USD/CLP'),S('FX_IDC:USDCOP','USD/COP'),S('FX_IDC:USDARS','USD/ARS'),S('FX:USDZAR','USD/ZAR'),S('FX_IDC:USDINR','USD/INR'),S('FX:USDTRY','USD/TRY')]},
  {name:'Real',symbols:[S('FX_IDC:EURBRL','EUR/BRL'),S('FX_IDC:GBPBRL','GBP/BRL'),S('FX_IDC:CNYBRL','CNY/BRL'),S('FX_IDC:JPYBRL','JPY/BRL')]}]));
 
 tv('w-cmd','market-quotes',quotes([
- {name:'Energia e metais',symbols:[S('TVC:UKOIL','Brent'),S('TVC:USOIL','WTI'),S('NYMEX:NG1!','Gás natural'),S('TVC:GOLD','Ouro'),S('TVC:SILVER','Prata'),S('COMEX:HG1!','Cobre'),S('SGX:FEF1!','Minério de ferro')]},
- {name:'Agrícolas',symbols:[S('CBOT:ZS1!','Soja'),S('CBOT:ZC1!','Milho'),S('ICEUS:KC1!','Café'),S('ICEUS:SB1!','Açúcar'),S('CBOT:ZW1!','Trigo')]},
+ {name:'Energia e metais',symbols:[S('TVC:UKOIL','Brent'),S('TVC:USOIL','WTI'),S('CAPITALCOM:NATURALGAS','Gás natural'),S('TVC:GOLD','Ouro'),S('TVC:SILVER','Prata'),S('CAPITALCOM:COPPER','Cobre')]},
+ {name:'Agrícolas',symbols:[S('CAPITALCOM:SOYBEAN','Soja'),S('CAPITALCOM:CORN','Milho'),S('CAPITALCOM:COFFEEARABICA','Café'),S('CAPITALCOM:SUGAR','Açúcar'),S('CAPITALCOM:WHEAT','Trigo')]},
  {name:'Cripto',symbols:[S('BITSTAMP:BTCUSD','Bitcoin'),S('BITSTAMP:ETHUSD','Ethereum'),S('COINBASE:SOLUSD','Solana')]}]));
 
 tv('w-heat','stock-heatmap',{dataSource:'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',exchanges:[],hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true});
@@ -151,8 +151,8 @@ tv('w-cross','forex-cross-rates',{currencies:['USD','EUR','BRL','JPY','GBP','CNY
 
 tv('w-rates','market-quotes',quotes([
  {name:'DI futuro',symbols:[S('BMFBOVESPA:DI1F2028','DI jan/28'),S('BMFBOVESPA:DI1F2029','DI jan/29'),S('BMFBOVESPA:DI1F2030','DI jan/30'),S('BMFBOVESPA:DI1F2031','DI jan/31'),S('BMFBOVESPA:DI1F2033','DI jan/33'),S('BMFBOVESPA:DI1F2035','DI jan/35')]},
- {name:'Treasuries',symbols:[S('TVC:US02Y','2 anos'),S('TVC:US05Y','5 anos'),S('TVC:US10Y','10 anos'),S('TVC:US30Y','30 anos'),S('TVC:BR10Y','Brasil 10 anos')]},
- {name:'Fed Funds futuro',symbols:[S('CBOT:ZQF2027','ZQ jan/27'),S('CBOT:ZQH2027','ZQ mar/27'),S('CBOT:ZQJ2027','ZQ abr/27'),S('CBOT:ZQM2027','ZQ jun/27'),S('CBOT:ZQN2027','ZQ jul/27'),S('CBOT:ZQU2027','ZQ set/27')]}]));
+ {name:'Treasuries',symbols:[S('FRED:DGS2','2 anos'),S('FRED:DGS5','5 anos'),S('FRED:DGS10','10 anos'),S('FRED:DGS30','30 anos')]},
+ {name:'Fed Funds',symbols:[S('FRED:EFFR','Fed Funds efetivo'),S('FRED:DFEDTARU','Meta: limite superior'),S('FRED:DFEDTARL','Meta: limite inferior')]}]));
 
 tv('w-di','symbol-overview',{symbols:[['DI jan/29','BMFBOVESPA:DI1F2029|12M'],['DI jan/31','BMFBOVESPA:DI1F2031|12M'],['DI jan/35','BMFBOVESPA:DI1F2035|12M']],chartType:'line',lineWidth:2,showVolume:false,dateRanges:['1m|1D','3m|1D','12m|1W','60m|1W'],scalePosition:'right',scaleMode:'Normal'});
 tv('w-events','events',{importanceFilter:'0,1',countryFilter:'br,us,eu,cn,jp,gb'});
@@ -162,7 +162,7 @@ tv('w-watch','market-quotes',quotes([
  {name:'Tecnologia',symbols:[S('NASDAQ:CRWD','CrowdStrike'),S('NYSE:BE','Bloom Energy'),S('NYSE:IONQ','IonQ'),S('NYSE:CIEN','Ciena'),S('NASDAQ:LITE','Lumentum'),S('NASDAQ:DDOG','Datadog'),S('NASDAQ:MDB','MongoDB'),S('NASDAQ:FFIV','F5'),S('NASDAQ:NKTR','Nektar')]},
  {name:'ETFs',symbols:[S('NASDAQ:QQQ','QQQ'),S('AMEX:IVV','IVV'),S('NASDAQ:SQQQ','SQQQ'),S('NASDAQ:SHV','SHV'),S('AMEX:GLD','GLD'),S('AMEX:USO','USO'),S('BMFBOVESPA:NASD11','NASD11')]}]));
 
-tv('w-qqq','advanced-chart',{symbol:'NASDAQ:QQQ',interval:'D',timezone:'America/Sao_Paulo',style:'1',allow_symbol_change:true,hide_side_toolbar:false,
+tv('w-qqq','advanced-chart',{theme:'dark',backgroundColor:'#0e2d4d',symbol:'NASDAQ:QQQ',interval:'D',timezone:'America/Sao_Paulo',style:'1',allow_symbol_change:true,hide_side_toolbar:false,
  studies:[{id:'MASimple@tv-basicstudies',inputs:{length:21}},{id:'MASimple@tv-basicstudies',inputs:{length:200}}]});
 
 /* Relógios e status de pregão */
